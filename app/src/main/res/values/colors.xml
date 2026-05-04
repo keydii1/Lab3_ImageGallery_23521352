@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary - deep purple -->
+    <color name="primary">#5C35CC</color>
+    <color name="primary_dark">#4527A0</color>
+    <color name="primary_light">#D1C4E9</color>
+
+    <!-- Accent - vibrant teal -->
+    <color name="accent">#00BCD4</color>
+    <color name="accent_light">#B2EBF2</color>
+
+    <!-- Background -->
+    <color name="background">#F4F2FC</color>
+    <color name="surface">#FFFFFF</color>
+
+    <!-- Text -->
+    <color name="text_primary">#1A0545</color>
+    <color name="text_secondary">#6B6380</color>
+    <color name="text_tertiary">#9E9EA8</color>
+
+    <!-- Status -->
+    <color name="error">#E53935</color>
+    <color name="success">#43A047</color>
+
+    <!-- Utility -->
+    <color name="divider">#E5E0F5</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="overlay">#99000000</color>
+
+    <!-- AI label background -->
+    <color name="ai_label_bg">#CC5C35CC</color>
+</resources>
