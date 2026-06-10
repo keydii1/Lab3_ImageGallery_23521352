@@ -10,13 +10,14 @@ import androidx.room.RoomDatabase
  * Lab3 Homework - AI Cache (Slide 43)
  */
 @Database(
-    entities = [AiCacheEntity::class],
-    version = 1,
+    entities = [AiCacheEntity::class, FavoriteEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun aiCacheDao(): AiCacheDao
+    abstract fun favoriteDao(): FavoriteDao
 
     companion object {
         private const val DATABASE_NAME = "ai_cache_db"
