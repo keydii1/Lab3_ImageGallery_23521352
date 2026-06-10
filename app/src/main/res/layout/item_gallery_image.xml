@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Lab3 Homework - Gallery Item View Template
-    Displays a single image with ML Kit object detection overlay
--->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="3dp"
-    app:cardBackgroundColor="@color/surface"
+    android:layout_margin="6dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="@color/divider"
+    app:cardBackgroundColor="@color/surface_card"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
@@ -21,62 +19,58 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Image with gradient overlay for labels -->
+        <!-- Image Container -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="0"
-            android:minHeight="180dp">
+            android:layout_height="180dp">
 
-            <!-- Gallery image -->
             <ImageView
                 android:id="@+id/iv_gallery_image"
                 android:layout_width="match_parent"
-                android:layout_height="180dp"
+                android:layout_height="match_parent"
                 android:scaleType="centerCrop"
                 android:contentDescription="Gallery image" />
 
-            <!-- Dark gradient at bottom for text readability -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="80dp"
                 android:layout_gravity="bottom"
                 android:background="@drawable/gradient_bottom" />
 
-            <!-- AI Detection Badge (top-right corner) -->
+            <!-- AI Status indicator -->
             <View
                 android:id="@+id/view_ai_badge"
                 android:layout_width="8dp"
                 android:layout_height="8dp"
                 android:layout_gravity="top|end"
-                android:layout_margin="8dp"
+                android:layout_margin="12dp"
                 android:background="@drawable/dot_ai_badge"
                 android:visibility="gone" />
 
-            <!-- ML Kit dominant label overlay on image -->
+            <!-- Dominant AI label overlay -->
             <TextView
                 android:id="@+id/tv_dominant_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
-                android:layout_marginStart="8dp"
-                android:layout_marginBottom="6dp"
-                android:textSize="12sp"
-                android:textColor="@color/white"
+                android:layout_marginStart="10dp"
+                android:layout_marginBottom="10dp"
+                android:textSize="11sp"
+                android:textColor="@color/accent"
                 android:fontFamily="sans-serif-medium"
                 android:background="@drawable/bg_label_pill"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="2dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
                 android:visibility="gone" />
 
         </FrameLayout>
 
-        <!-- Bottom info row -->
+        <!-- Information and action row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="8dp"
+            android:padding="12dp"
             android:gravity="center_vertical">
 
             <LinearLayout
@@ -89,8 +83,9 @@
                     android:id="@+id/tv_user"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textSize="11sp"
-                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_primary"
+                    android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:ellipsize="end" />
 
@@ -98,20 +93,34 @@
                     android:id="@+id/tv_labels"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textSize="10sp"
-                    android:textColor="@color/primary"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_secondary"
                     android:maxLines="1"
                     android:ellipsize="end"
+                    android:layout_marginTop="2dp"
                     android:visibility="gone" />
 
             </LinearLayout>
 
+            <!-- Bookmarking Heart Toggle Button -->
+            <ImageView
+                android:id="@+id/btn_favorite"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="8dp"
+                android:padding="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_heart_outline"
+                android:contentDescription="Favorite button" />
+
+            <!-- Likes text -->
             <TextView
                 android:id="@+id/tv_likes"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="11sp"
-                android:textColor="@color/accent"
+                android:layout_marginStart="2dp"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary"
                 android:fontFamily="sans-serif-medium" />
 
         </LinearLayout>
