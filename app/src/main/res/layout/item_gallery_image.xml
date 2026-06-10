@@ -31,6 +31,17 @@
                 android:scaleType="centerCrop"
                 android:contentDescription="Gallery image" />
 
+            <!-- Double tap heart animation overlay -->
+            <ImageView
+                android:id="@+id/iv_double_tap_heart"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_heart_filled"
+                android:visibility="gone"
+                android:alpha="0f"
+                android:contentDescription="Double tap heart overlay" />
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="80dp"
