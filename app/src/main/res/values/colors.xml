@@ -1,34 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary - deep purple -->
-    <color name="primary">#5C35CC</color>
-    <color name="primary_dark">#4527A0</color>
-    <color name="primary_light">#D1C4E9</color>
+    <!-- Obsidian Lavender Dark Theme Palette -->
+    <color name="primary">#7C4DFF</color> <!-- Vibrant Indigo -->
+    <color name="primary_dark">#0A0612</color> <!-- Pitch Obsidian Black -->
+    <color name="primary_light">#311B92</color> <!-- Deep Lavender -->
+    
+    <color name="accent">#00E5FF</color> <!-- Electric Teal -->
+    <color name="accent_light">#E0F7FA</color> <!-- Subtle Blue Tint -->
 
-    <!-- Accent - vibrant teal -->
-    <color name="accent">#00BCD4</color>
-    <color name="accent_light">#B2EBF2</color>
+    <!-- Backgrounds & Surfaces -->
+    <color name="background">#030008</color>
+    <color name="surface">#120D1E</color>
+    <color name="surface_card">#1B142C</color>
 
-    <!-- Background -->
-    <color name="background">#F4F2FC</color>
-    <color name="surface">#FFFFFF</color>
+    <!-- Text Typography Colors -->
+    <color name="text_primary">#F1ECFB</color>
+    <color name="text_secondary">#B3A5C9</color>
+    <color name="text_tertiary">#7D6B9A</color>
 
-    <!-- Text -->
-    <color name="text_primary">#1A0545</color>
-    <color name="text_secondary">#6B6380</color>
-    <color name="text_tertiary">#9E9EA8</color>
+    <!-- Status Indicators -->
+    <color name="error">#FF5252</color>
+    <color name="success">#00E676</color>
 
-    <!-- Status -->
-    <color name="error">#E53935</color>
-    <color name="success">#43A047</color>
-
-    <!-- Utility -->
-    <color name="divider">#E5E0F5</color>
+    <!-- Utilities -->
+    <color name="divider">#261B3D</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
-    <color name="overlay">#99000000</color>
+    <color name="overlay">#B3000000</color>
 
-    <!-- AI label background -->
-    <color name="ai_label_bg">#CC5C35CC</color>
+    <!-- AI components -->
+    <color name="ai_label_bg">#3300E5FF</color>
+    <color name="ai_label_stroke">#8000E5FF</color>
 </resources>
