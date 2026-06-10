@@ -1,7 +1,9 @@
 package com.lab3.imagegallery.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -24,14 +26,6 @@ import kotlinx.coroutines.launch
 
 /**
  * Lab3 Homework - Main Activity: Image Gallery with Object Detection
- *
- * Features:
- * - Grid gallery of Pixabay images
- * - Real-time Smart Search with debounce (Slide 43)
- * - Category filter chips (animals, nature, fashion, etc.)
- * - ML Kit object detection labels shown on each image
- * - AI Cache for instant reload (Slide 43)
- * - Infinite scroll via Paging 3
  */
 class MainActivity : AppCompatActivity() {
 
@@ -42,8 +36,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     private lateinit var progressBar: ProgressBar
+    private lateinit var layoutEmpty: View
     private lateinit var tvEmpty: TextView
+    private lateinit var ivEmptyIcon: ImageView
     private lateinit var chipGroupCategory: ChipGroup
+    private lateinit var chipFavorites: Chip
     private lateinit var searchView: SearchView
 
     // Pixabay image categories
@@ -67,46 +64,68 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         setSupportActionBar(findViewById(R.id.toolbar))
-        supportActionBar?.title = "Image Gallery"
+        supportActionBar?.title = "AI Image Gallery"
 
         initViews()
         setupSearchView()
         setupCategoryChips()
+        setupFavoritesChip()
         setupRecyclerView()
         observeImages()
+        observeFavoriteIds()
+        handleIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        intent.getStringExtra("extra_search_query")?.let { query ->
+            chipFavorites.isChecked = false
+            chipGroupCategory.clearCheck()
+            viewModel.setSearchQuery(query)
+            searchView.setQuery(query, false)
+            searchView.clearFocus()
+        }
     }
 
     private fun initViews() {
         recyclerView = findViewById(R.id.recycler_view_gallery)
         swipeRefreshLayout = findViewById(R.id.swipe_refresh_layout)
         progressBar = findViewById(R.id.progress_bar_initial)
+        layoutEmpty = findViewById(R.id.layout_empty)
         tvEmpty = findViewById(R.id.tv_empty)
+        ivEmptyIcon = findViewById(R.id.iv_empty_icon)
         chipGroupCategory = findViewById(R.id.chip_group_category)
+        chipFavorites = findViewById(R.id.chip_favorites)
 
-        swipeRefreshLayout.setColorSchemeResources(R.color.primary, R.color.accent)
+        swipeRefreshLayout.setColorSchemeResources(R.color.accent, R.color.primary)
         swipeRefreshLayout.setOnRefreshListener {
             galleryAdapter.refresh()
         }
     }
 
-    /**
-     * Lab3 Homework - Smart Search (Slide 43)
-     * Query flows into ViewModel which debounces and triggers paging
-     */
     private fun setupSearchView() {
         searchView = findViewById(R.id.search_view)
         searchView.queryHint = "Search images or objects..."
 
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
+                chipFavorites.isChecked = false
                 viewModel.setSearchQuery(query ?: "")
                 searchView.clearFocus()
                 return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
-                // Smart Search: ViewModel debounces this automatically
-                viewModel.setSearchQuery(newText ?: "")
+                if (newText != null) {
+                    if (newText.isNotEmpty()) {
+                        chipFavorites.isChecked = false
+                    }
+                    viewModel.setSearchQuery(newText)
+                }
                 return true
             }
         })
@@ -122,6 +141,7 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(resources.getColorStateList(R.color.chip_text_selector, theme))
             }
             chip.setOnClickListener {
+                chipFavorites.isChecked = false
                 viewModel.setCategory(key)
                 searchView.setQuery("", false)
                 searchView.clearFocus()
@@ -131,15 +151,35 @@ class MainActivity : AppCompatActivity() {
         chipGroupCategory.isSingleSelection = true
     }
 
-    private fun setupRecyclerView() {
-        galleryAdapter = ImageGalleryAdapter { processedImage ->
-            openImageDetail(processedImage)
+    private fun setupFavoritesChip() {
+        chipFavorites.setOnClickListener {
+            val isChecked = chipFavorites.isChecked
+            viewModel.setFavoritesOnly(isChecked)
+            if (isChecked) {
+                chipGroupCategory.clearCheck()
+                searchView.setQuery("", false)
+                searchView.clearFocus()
+            } else {
+                // Check "All" chip by default
+                (chipGroupCategory.getChildAt(0) as? Chip)?.isChecked = true
+                viewModel.setCategory("")
+            }
         }
+    }
+
+    private fun setupRecyclerView() {
+        galleryAdapter = ImageGalleryAdapter(
+            onFavoriteClick = { processedImage ->
+                viewModel.toggleFavorite(processedImage)
+            },
+            onImageClick = { processedImage ->
+                openImageDetail(processedImage)
+            }
+        )
 
         val gridLayoutManager = GridLayoutManager(this, 2).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int {
-                    // Full width for load state items
                     return if (position == galleryAdapter.itemCount) 2 else 1
                 }
             }
@@ -153,7 +193,6 @@ class MainActivity : AppCompatActivity() {
             setHasFixedSize(true)
         }
 
-        // Observe load states
         galleryAdapter.addLoadStateListener { loadStates ->
             val isLoading = loadStates.refresh is LoadState.Loading
             val isEmpty = galleryAdapter.itemCount == 0
@@ -163,29 +202,41 @@ class MainActivity : AppCompatActivity() {
 
             when (val refresh = loadStates.refresh) {
                 is LoadState.Error -> {
-                    tvEmpty.visibility = View.VISIBLE
-                    tvEmpty.text = "Error: ${refresh.error.message}\nCheck your API key."
+                    layoutEmpty.visibility = View.VISIBLE
+                    ivEmptyIcon.setImageResource(R.drawable.ic_gallery)
+                    tvEmpty.text = "Error: ${refresh.error.message}\nCheck your internet or API key."
                 }
                 is LoadState.NotLoading -> {
                     if (isEmpty) {
-                        tvEmpty.visibility = View.VISIBLE
-                        tvEmpty.text = "No images found.\nTry a different search term."
+                        layoutEmpty.visibility = View.VISIBLE
+                        if (chipFavorites.isChecked) {
+                            ivEmptyIcon.setImageResource(R.drawable.ic_heart_filled)
+                            tvEmpty.text = "No bookmarked images yet.\nTap the heart icon on any image to save it!"
+                        } else {
+                            ivEmptyIcon.setImageResource(R.drawable.ic_gallery)
+                            tvEmpty.text = "No images found.\nTry a different search term."
+                        }
                     } else {
-                        tvEmpty.visibility = View.GONE
+                        layoutEmpty.visibility = View.GONE
                     }
                 }
-                else -> tvEmpty.visibility = View.GONE
+                else -> layoutEmpty.visibility = View.GONE
             }
         }
     }
 
-    /**
-     * Collect paged data from ViewModel and submit to adapter
-     */
     private fun observeImages() {
         lifecycleScope.launch {
             viewModel.images.collectLatest { pagingData ->
                 galleryAdapter.submitData(pagingData)
+            }
+        }
+    }
+
+    private fun observeFavoriteIds() {
+        lifecycleScope.launch {
+            viewModel.favoriteIds.collectLatest { ids ->
+                galleryAdapter.setFavoriteIds(ids)
             }
         }
     }
