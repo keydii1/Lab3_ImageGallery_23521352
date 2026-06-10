@@ -19,6 +19,7 @@ class ImageRepository(context: Context) {
     private val apiService = RetrofitClient.pixabayService
     private val imageProcessor = ImageProcessor(context)
     private val aiCacheDao = AppDatabase.getInstance(context).aiCacheDao()
+    private val favoriteDao = AppDatabase.getInstance(context).favoriteDao()
 
     companion object {
         private const val PAGE_SIZE = 20
@@ -53,5 +54,34 @@ class ImageRepository(context: Context) {
      */
     fun getEditorChoice(): Flow<PagingData<ProcessedImage>> {
         return searchImages("") // Empty query → editor's choice endpoint
+    }
+
+    /**
+     * Get Flow of all favorite image IDs to update bookmark icons in real-time
+     */
+    fun getFavoriteIdsFlow(): Flow<List<Long>> = favoriteDao.getFavoriteIdsFlow()
+
+    /**
+     * Get Flow of all favorite entities to display on screen
+     */
+    fun getAllFavoritesFlow(): Flow<List<FavoriteEntity>> = favoriteDao.getAllFavoritesFlow()
+
+    /**
+     * Check if an image is favorited
+     */
+    suspend fun isFavorite(id: Long): Boolean = favoriteDao.isFavorite(id)
+
+    /**
+     * Add an image to favorites
+     */
+    suspend fun addFavorite(processedImage: ProcessedImage) {
+        favoriteDao.insertFavorite(FavoriteEntity.fromProcessedImage(processedImage))
+    }
+
+    /**
+     * Remove an image from favorites by ID
+     */
+    suspend fun removeFavorite(id: Long) {
+        favoriteDao.deleteFavoriteById(id)
     }
 }
