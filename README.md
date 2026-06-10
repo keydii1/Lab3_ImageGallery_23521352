@@ -1,202 +1,120 @@
-# Lab 3 Homework - Image Gallery with Object Detection
+# 🎨 AI Image Gallery & Object Detector (Lab 3 Homework)
 **Mobile Development Lab 3 | S3T Smart Software System Team**
-
-## Overview
-This Android application fulfills the **Homework** from Lab3:
-> "Image Gallery with Object Detection using Pixabay API + ML Kit"
-
-### Requirements implemented from Lab3 (Slides 40–43):
-- ✅ **Data classes**: `PixabayResponse`, `ImageItem`, `ProcessedImage` (Slide 41 hint)
-- ✅ **Image Processor** using ML Kit Image Labeling (Slide 41)
-- ✅ **Paging Source** with AI Cache integration (Slide 42)
-- ✅ **ViewModel**: StateFlow + debounce + cachedIn (Slide 43)
-- ✅ **Adapter**: PagingDataAdapter + ViewHolder pattern (Slide 43)
-- ✅ **Smart Search**: Real-time with 300ms debounce (Slide 43)
-- ✅ **AI Cache**: Room database caches ML Kit results (Slide 43)
 
 ---
 
-## Architecture
+## 🌟 Overview
+Welcome to the **Premium AI Image Gallery**! This application is an enhanced Android implementation of the Lab 3 Homework: **"Image Gallery with Object Detection using Pixabay API + ML Kit"**. 
+
+It provides a stunning, obsidian-themed visual explorer that automatically analyzes downloaded images on-device using Google's ML Kit, caching the results locally for instant load times.
+
+---
+
+## 🚀 Key Visual & Functional Enhancements
+
+Here is a summary of the premium features implemented to beautify the UI and expand the functionality:
+
+| Feature | Description | Tech Details |
+| :--- | :--- | :--- |
+| 🔮 **Obsidian Lavender Theme** | Pitch black and dark lavender surfaces with electric neon teal accents for a high-end, cyberpunk visual design. | `colors.xml`, `themes.xml` |
+| ⚡ **Offline Bookmarking (AI Cache v2)** | Users can save their favorite images locally. Favorited items are cached offline in Room and can be browsed instantly. | `FavoriteEntity`, `FavoriteDao` |
+| 💖 **Double-Tap to Like** | Double-tapping any image in the grid triggers a smooth, scaling heart animation overlay and toggles bookmark status. | `GestureDetector`, `ViewPropertyAnimator` |
+| 🔄 **Animated Shimmer Loaders** | Custom metallic linear gradient placeholders that shimmer while loading images, reducing perceived wait times. | `ShimmerDrawable` |
+| 🖼 **Collapsing Parallax Details** | Details view features a folding parallax toolbar, floating action buttons, and neat info cards. | `CollapsingToolbarLayout` |
+| 🔍 **Interactive Zoom & Pan** | The high-res detail image supports multi-touch pinch to zoom and translation panning gestures. | `ZoomableImageView` |
+| 🔗 **Click-to-Search Tags** | Clicking on any AI-detected label or Pixabay tag instantly triggers a new search filter on the main screen. | `Intent.FLAG_ACTIVITY_CLEAR_TOP` |
+| 📲 **System Integrations** | Native actions to **Share** image links, **Save** to Downloads via DownloadManager, and **Set Wallpaper** (Home/Lock). | `WallpaperManager`, `DownloadManager` |
+
+---
+
+## 🛠 Project Architecture
+
+The codebase follows clean MVVM, Repository pattern, and Reactive Flow architecture:
 
 ```
 com.lab3.imagegallery/
 ├── api/
-│   ├── PixabayApiService.kt     ← Retrofit interface for pixabay.com/api
-│   └── RetrofitClient.kt        ← Singleton Retrofit (Kotlin object)
+│   ├── PixabayApiService.kt     ← Retrofit interface for pixabay.com API query
+│   └── RetrofitClient.kt        ← Singleton Retrofit client configuration
 ├── model/
-│   └── Models.kt                ← PixabayResponse, ImageItem, ProcessedImage
+│   └── Models.kt                ← Core models (PixabayResponse, ImageItem, ProcessedImage)
 ├── analyzer/
-│   └── ImageProcessor.kt        ← ML Kit Image Labeling (Slide 41)
+│   └── ImageProcessor.kt        ← On-device ML Kit Image Labeling engine
 ├── database/
-│   ├── AiCacheDao.kt            ← Room DAO for AI Cache (Slide 43)
-│   └── AppDatabase.kt           ← Room Database singleton
+│   ├── AiCacheDao.kt            ← Room DAO managing object detection AI Cache
+│   ├── FavoriteDao.kt           ← Room DAO managing user offline bookmarks (New!)
+│   ├── FavoriteEntity.kt        ← Room Entity mapping bookmarked images (New!)
+│   └── AppDatabase.kt           ← Single Room DB holder managing tables
 ├── paging/
-│   ├── ImageGalleryPagingSource.kt ← PagingSource + AI Cache (Slide 42)
-│   └── ImageRepository.kt       ← Creates Pager instances
+│   ├── ImageGalleryPagingSource.kt ← Page-by-page Retrofit fetcher + AI cache
+│   └── ImageRepository.kt       ← Data layer routing Remote vs. Local favorites
 ├── adapter/
-│   ├── ImageGalleryAdapter.kt   ← PagingDataAdapter + ViewHolder
-│   └── GalleryLoadStateAdapter.kt ← Loading/Error footer
+│   ├── ImageGalleryAdapter.kt   ← PagingDataAdapter with double-tap & hearts
+│   └── GalleryLoadStateAdapter.kt ← Retry/Loading footer controller
 ├── viewmodel/
-│   └── GalleryViewModel.kt      ← StateFlow + Smart Search (Slide 43)
+│   └── GalleryViewModel.kt      ← Combines query + category + bookmarks Flow
 └── ui/
-    ├── MainActivity.kt          ← Grid gallery + search + categories
-    └── ImageDetailActivity.kt   ← Full image + ML Kit labels
+    ├── MainActivity.kt          ← Grid main page, category tabs & filters
+    ├── ImageDetailActivity.kt   ← Collapsing details, wallpaper, and save
+    ├── ZoomableImageView.kt     ← Custom multi-touch scaling widget (New!)
+    └── ShimmerDrawable.kt       ← Custom gradient shimmering drawable (New!)
 ```
 
 ---
 
-## Key Lab3 Homework Concepts
+## 🤖 How the Core AI Pipeline Works
 
-### Data Classes (Slide 41)
-```kotlin
-// PixabayResponse: wraps API response
-data class PixabayResponse(val total: Int, val totalHits: Int, val hits: List<ImageItem>)
+### 1. Retrofit Fetch
+The `ImageGalleryPagingSource` fetches the next page of `ImageItem`s from the Pixabay API based on search query/category.
 
-// ImageItem: single image from Pixabay
-@Parcelize
-data class ImageItem(val id: Long, val webformatUrl: String, val tags: String, ...)
+### 2. AI Cache HIT Check (Room DB)
+Before running the object labeler, the paging source checks `AiCacheDao` for the image ID.
+- **Hit**: Reconstructs the `ProcessedImage` with cached labels (instant, offline).
+- **Miss**: Downloads the smaller preview bitmap, feeds it to ML Kit, saves labels into Room database, and emits the processed image.
 
-// ProcessedImage: ImageItem + ML Kit results
-data class ProcessedImage(
-    val imageItem: ImageItem,
-    val detectedLabels: List<String>,  // ML Kit labels
-    val dominantLabel: String,          // Top detected object
-    val confidence: Float,
-    val isProcessed: Boolean
-)
-```
-
-### Image Processor — ML Kit (Slide 41)
-```kotlin
-class ImageProcessor(context: Context) {
-    private val labeler = ImageLabeling.getClient(
-        ImageLabelerOptions.Builder().setConfidenceThreshold(0.65f).build()
-    )
-
-    suspend fun processImage(imageItem: ImageItem): ProcessedImage {
-        val bitmap = downloadBitmap(imageItem.previewUrl)
-        val labels = runImageLabeler(bitmap)  // suspend + ML Kit callback
-        return ProcessedImage(imageItem, labels.map { it.first }, ...)
-    }
-}
-```
-
-### Paging Source with AI Cache (Slide 42)
-```kotlin
-class ImageGalleryPagingSource(...) : PagingSource<Int, ProcessedImage>() {
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ProcessedImage> {
-        val response = apiService.searchImages(apiKey, query, page = params.key ?: 1)
-        val processedImages = processWithCache(response.hits)  // check cache first!
-        return LoadResult.Page(processedImages, prevKey, nextKey)
-    }
-
-    private suspend fun processWithCache(images: List<ImageItem>): List<ProcessedImage> {
-        return images.map { item ->
-            val cached = aiCacheDao.getCacheByImageId(item.id)
-            if (cached != null) {
-                // Cache HIT → instant result, no ML Kit needed
-                ProcessedImage(item, cached.detectedLabels.split(","), ...)
-            } else {
-                // Cache MISS → run ML Kit → save to Room
-                val processed = imageProcessor.processImage(item)
-                aiCacheDao.insertCache(AiCacheEntity(item.id, ...))
-                processed
-            }
-        }
-    }
-}
-```
-
-### Smart Search (Slide 43)
-```kotlin
-// ViewModel: debounce + flatMapLatest = Smart Search
-val images: Flow<PagingData<ProcessedImage>> =
-    combine(_searchQuery, _selectedCategory) { q, c -> Pair(q, c) }
-    .debounce(300L)          // Wait 300ms after last keystroke
-    .distinctUntilChanged()
-    .flatMapLatest { (query, category) ->
-        repository.searchImages(query, category)  // auto-cancels previous
-    }
-    .cachedIn(viewModelScope)
-```
+### 3. Smart Search & Debounce
+User typing is monitored via `StateFlow` and debounced by **300ms** to avoid redundant network requests. As soon as the user pauses, a new query is submitted, auto-canceling previous loads via `flatMapLatest`.
 
 ---
 
-## Setup Instructions
+## 🎨 Theme & Styling System
 
-### 1. Get Pixabay API Key
-1. Go to [https://pixabay.com/api/docs/](https://pixabay.com/api/docs/)
-2. Register for a free account
-3. Copy your API key
-
-### 2. Configure API Key
-Open `app/build.gradle`:
-```gradle
-buildConfigField "String", "PIXABAY_API_KEY", "\"YOUR_ACTUAL_PIXABAY_KEY\""
-```
-
-### 3. Open in Android Studio
-```
-File → Open → Select Lab3_ImageGallery folder
-Run → Run 'app'
-```
+The application has been overhauled with a unified **Obsidian Lavender** design system:
+- **Pitch Black Backgrounds** (`#030008`) for maximum contrast and battery savings.
+- **Deep Lavender Cards** (`#1B142C`) with subtle borders (`#261B3D`) for a structured layout.
+- **Electric Teal Accents** (`#00E5FF`) for status badges, tags, and progress highlights.
+- **Neon Pink Hearts** (`#FF5252`) representing bookmarked states.
 
 ---
 
-## Features
+## 🚀 Setup Instructions
 
-| Feature | Tech Used |
-|---|---|
-| **Image Grid Gallery** | RecyclerView (GridLayoutManager 2 columns) |
-| **Infinite Scroll** | Paging 3 (PagingSource) |
-| **Object Detection** | ML Kit Image Labeling (on-device, no internet) |
-| **AI Cache** | Room Database (avoids re-processing same images) |
-| **Smart Search** | StateFlow + debounce(300ms) + flatMapLatest |
-| **Category Filter** | 12 Pixabay categories via ChipGroup |
-| **Image Loading** | Coil (as shown in Lab3) |
-| **Pull-to-Refresh** | SwipeRefreshLayout |
-| **Detail View** | Full-res image + ML Kit labels as chips |
+### 1. Get a Pixabay API Key
+1. Register on [Pixabay](https://pixabay.com/)
+2. Navigate to the [API Docs](https://pixabay.com/api/docs/) and copy your personal API key.
 
----
-
-## Key Dependencies (Slide 40)
-
-```gradle
-// Object Detection
-implementation 'com.google.mlkit:image-labeling:17.0.7'
-
-// Paging 3
-implementation 'androidx.paging:paging-runtime-ktx:3.2.1'
-
-// Retrofit + Gson
-implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-
-// Room (AI Cache)
-implementation 'androidx.room:room-runtime:2.6.1'
-implementation 'androidx.room:room-ktx:2.6.1'
-ksp 'androidx.room:room-compiler:2.6.1'
-
-// Coil (image loading)
-implementation 'io.coil-kt:coil:2.5.0'
-
-// Kotlin Coroutines
-implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+### 2. Configure Key in Project
+Open `app/build.gradle` and set your key:
+```groovy
+buildConfigField "String", "PIXABAY_API_KEY", "\"YOUR_PIXABAY_API_KEY\""
 ```
 
+### 3. Open & Run
+1. Open Android Studio.
+2. Select **File → Open** and choose the `Lab3_ImageGallery_23521352` folder.
+3. Let Gradle sync dependencies.
+4. Run the `'app'` configuration on a connected emulator or physical device.
+
 ---
 
-## API Reference: Pixabay
+## 📦 Key Libraries Used
+- **ML Kit Image Labeling**: On-device object recognition (`com.google.mlkit:image-labeling`)
+- **Paging 3**: Reactive pagination scrolling (`androidx.paging:paging-runtime-ktx`)
+- **Retrofit & GSON**: REST client requests (`com.squareup.retrofit2`)
+- **Room Database**: Offline caching & local bookmark SQL backend (`androidx.room`)
+- **Coil**: Modern Kotlin-first image loading pipeline (`io.coil-kt:coil`)
+- **Coroutines & Flow**: Async streams and Reactive ViewModels (`kotlinx.coroutines`)
 
-| Parameter | Description |
-|---|---|
-| `key` | Your API key |
-| `q` | Search query |
-| `image_type` | photo / illustration / vector / all |
-| `category` | animals, nature, fashion, science, etc. |
-| `per_page` | 3–200 (default 20) |
-| `page` | Page number (starts at 1) |
-| `safesearch` | true/false |
+---
 
-> [!NOTE]
-> Free Pixabay API: 100 requests/min, rate limited. The `webformatURL` field requires attribution.
+*Made with 💜 for Mobile Development Lab 3 Homework.*
