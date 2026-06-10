@@ -86,10 +86,10 @@ class ImageGalleryPagingSource(
     /**
      * Lab3 Homework - AI Cache logic (Slide 43)
      *
-     * For each image:
+     * Coordinates the image loading lifecycle with Room database persistence:
      * 1. Check Room database (AI cache) for existing result
-     * 2. If cache hit and not expired → use cached result
-     * 3. If cache miss → run ML Kit → save to cache
+     * 2. If cache hit and not expired → use cached result instantly (improves scrolling frame rate)
+     * 3. If cache miss → run ML Kit asynchronously → save to cache for subsequent calls
      */
     private suspend fun processWithCache(images: List<ImageItem>): List<ProcessedImage> {
         // Clean expired cache entries first
