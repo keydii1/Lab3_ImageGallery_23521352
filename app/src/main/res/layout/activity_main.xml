@@ -10,45 +10,74 @@
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
-        android:elevation="4dp">
+        android:background="@color/primary_dark"
+        android:elevation="0dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/primary"
-            app:title="Image Gallery"
-            app:titleTextColor="@color/white"
+            android:background="@color/primary_dark"
+            app:title="AI Image Gallery"
+            app:titleTextColor="@color/text_primary"
             app:subtitle="Powered by ML Kit"
-            app:subtitleTextColor="#CCffffff" />
+            app:subtitleTextColor="@color/text_secondary" />
 
-        <!-- Smart Search Bar (Slide 43) -->
+        <!-- Smart Search Bar -->
         <androidx.appcompat.widget.SearchView
             android:id="@+id/search_view"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginHorizontal="12dp"
-            android:layout_marginVertical="6dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginVertical="8dp"
             android:background="@drawable/bg_search"
             app:iconifiedByDefault="false"
             app:queryHint="Search images or detected objects..."
             app:searchIcon="@drawable/ic_search" />
 
-        <!-- Category filter chips -->
+        <!-- Category & Bookmarks Filters horizontal scroll row -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scrollbars="none"
-            android:paddingBottom="6dp">
+            android:paddingBottom="8dp">
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chip_group_category"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
-                app:singleSelection="true"
-                app:selectionRequired="true" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp">
+
+                <!-- Special Favorites Chip -->
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_favorites"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Bookmarks"
+                    android:isCheckable="true"
+                    app:chipIcon="@drawable/ic_heart_filled"
+                    app:chipIconTint="@color/chip_text_selector"
+                    app:chipBackgroundColor="@color/chip_background_selector"
+                    android:textColor="@color/chip_text_selector"
+                    android:layout_marginEnd="8dp"/>
+
+                <!-- Vertical divider -->
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="24dp"
+                    android:background="@color/divider"
+                    android:layout_marginEnd="8dp"/>
+
+                <!-- Categories Chip Group -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chip_group_category"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:singleSelection="true"
+                    app:selectionRequired="true" />
+
+            </LinearLayout>
 
         </HorizontalScrollView>
 
@@ -66,7 +95,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:padding="4dp" />
+            android:padding="8dp" />
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -79,16 +108,34 @@
         android:visibility="gone"
         android:indeterminateTint="@color/primary" />
 
-    <!-- Empty state -->
-    <TextView
-        android:id="@+id/tv_empty"
+    <!-- Structured Empty/Error state container -->
+    <LinearLayout
+        android:id="@+id/layout_empty"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:orientation="vertical"
         android:gravity="center"
-        android:textSize="16sp"
-        android:textColor="@color/text_secondary"
-        android:paddingHorizontal="32dp"
-        android:visibility="gone" />
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/iv_empty_icon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/ic_gallery"
+            app:tint="@color/text_tertiary" />
+
+        <TextView
+            android:id="@+id/tv_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textSize="15sp"
+            android:textColor="@color/text_secondary"
+            android:lineSpacingMultiplier="1.3" />
+
+    </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
